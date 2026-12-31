@@ -1,6 +1,6 @@
 name = "kp-prashna-kundali"
 main = "src/index.js"
-compatibility_date = "2025-03-01"
+compatibility_date = "2026-12-31"
 
 [assets]
 directory = "./public"
@@ -9,6 +9,8 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "kp-prashna-kundali"
-# Replace this placeholder with the ID returned by `wrangler d1 create` before deploying.
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "kp-prashna-db"
+database_id = "2a973113-3326-4cc9-91d2-e37f50fd2da8"
+
+[vars]
+DEFAULT_AYANAMSA = "KP-New"
