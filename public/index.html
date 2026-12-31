@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>KP Prashna Kundali</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #17233b; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    main { width: min(940px, calc(100% - 32px)); margin: 40px auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    p { line-height: 1.55; }
+    .intro, .panel, .disclaimer { background: white; border: 1px solid #dce4ef; border-radius: 14px; padding: 22px; box-shadow: 0 8px 26px rgb(23 35 59 / 5%); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .75fr); gap: 18px; align-items: start; }
+    label { display: block; font-weight: 650; margin: 14px 0 6px; }
+    input, select, textarea, button { width: 100%; font: inherit; border-radius: 8px; }
+    input, select, textarea { border: 1px solid #aebbd0; padding: 10px 12px; background: #fff; color: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    .coords { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { margin-top: 18px; border: 0; padding: 12px 16px; color: white; background: #2457c5; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .hint, .muted { color: #53627a; font-size: .92rem; }
+    .notice { margin-top: 14px; border-left: 4px solid #d19b28; padding: 10px 12px; background: #fff8e6; }
+    .error { border-left-color: #b42318; background: #fff1f0; }
+    .success { border-left-color: #16834a; background: #edfff4; }
+    .metadata div { overflow-wrap: anywhere; padding: 7px 0; border-bottom: 1px solid #edf0f5; }
+    .metadata div:last-child { border-bottom: 0; }
+    .metadata strong { display: block; font-size: .82rem; color: #53627a; margin-bottom: 2px; }
+    pre { max-height: 280px; overflow: auto; padding: 14px; background: #101a2d; color: #e8efff; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .disclaimer { margin-top: 18px; font-size: .92rem; }
+    @media (max-width: 700px) { main { margin: 22px auto; } .layout { grid-template-columns: 1fr; } .intro, .panel, .disclaimer { padding: 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>KP Prashna Kundali</h1>
+      <p class="muted">A starter interface for one focused horary question. The v1 chart provider is a clearly marked mock and does not calculate planetary positions.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Ask a question</h2>
+        <form id="horary-form">
+          <label for="question">Your specific question</label>
+          <textarea id="question" name="question" maxlength="2000" required placeholder="Enter one sincere, specific question"></textarea>
+
+          <label for="horary-number">Horary number (1–249)</label>
+          <input id="horary-number" name="horary_number" type="number" min="1" max="249" step="1" required>
+
+          <label for="timezone">IANA timezone</label>
+          <input id="timezone" name="timezone" type="text" maxlength="100" required>
+
+          <div class="coords">
+            <div>
+              <label for="lat">Latitude</label>
+              <input id="lat" name="lat" type="number" min="-90" max="90" step="any" required>
+            </div>
+            <div>
+              <label for="lng">Longitude</label>
+              <input id="lng" name="lng" type="number" min="-180" max="180" step="any" required>
+            </div>
+          </div>
+
+          <label for="ayanamsa-mode">Ayanamsa mode</label>
+          <select id="ayanamsa-mode" name="ayanamsa_mode" required>
+            <option value="KP-New">KP-New</option>
+            <option value="legacy-KP">legacy-KP</option>
+          </select>
+          <p class="hint">Each visitor can submit a given horary number once. A limit of 10 requests per visitor per hour also applies.</p>
+          <button id="submit-button" type="submit">Submit horary question</button>
+          <div id="status" class="notice" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+
+      <aside class="panel" aria-labelledby="audit-title">
+        <h2 id="audit-title">Audit metadata</h2>
+        <div id="audit" class="metadata">
+          <div><strong>Asked at (UTC)</strong><span>Set by server after submission</span></div>
+          <div><strong>Timezone and location</strong><span>Provided with the question</span></div>
+          <div><strong>Ayanamsa</strong><span>KP-New or legacy-KP</span></div>
+          <div><strong>Provider</strong><span>Mock KP v1</span></div>
+          <div><strong>Sub-border check</strong><span>Unavailable until a real ephemeris provider is connected</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel" aria-labelledby="result-title" style="margin-top: 18px">
+      <h2 id="result-title">Starter chart response</h2>
+      <p class="muted">The mock response shape includes a KP chart, 12 cusps, four significator levels, ruling planets, and sub-border status.</p>
+      <pre id="result" aria-live="polite">Submit a question to see the mock response.</pre>
+    </section>
+
+    <section class="disclaimer" aria-label="Disclaimer">
+      <strong>Disclaimer:</strong> Any output is probabilistic informational guidance, not a guaranteed prediction or professional advice. It is not a substitute for medical, legal, financial, or emergency services. The included mock provider does not perform astronomical calculations.
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#horary-form");
+    const statusBox = document.querySelector("#status");
+    const resultBox = document.querySelector("#result");
+    const submitButton = document.querySelector("#submit-button");
+    const timezoneField = document.querySelector("#timezone");
+    timezoneField.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+    function setMetadata(entries) {
+      const audit = document.querySelector("#audit");
+      audit.replaceChildren();
+      for (const [label, value] of entries) {
+        const row = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = label;
+        const detail = document.createElement("span");
+        detail.textContent = String(value);
+        row.append(title, detail);
+        audit.append(row);
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      statusBox.hidden = false;
+      statusBox.className = "notice";
+      statusBox.textContent = "Submitting…";
+      resultBox.textContent = "";
+      submitButton.disabled = true;
+      const data = new FormData(form);
+      const payload = {
+        question: data.get("question"),
+        horary_number: Number(data.get("horary_number")),
+        timezone: data.get("timezone"),
+        lat: Number(data.get("lat")),
+        lng: Number(data.get("lng")),
+        ayanamsa_mode: data.get("ayanamsa_mode")
+      };
+      try {
+        const response = await fetch("/api/horary", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+        statusBox.className = result.subBorderProximity.warning ? "notice" : "notice success";
+        statusBox.textContent = result.subBorderProximity.message;
+        resultBox.textContent = JSON.stringify(result, null, 2);
+        setMetadata([
+          ["Asked at (UTC)", result.audit.askedAtUtc],
+          ["Timezone", result.audit.timezone],
+          ["Location", `${result.audit.latitude}, ${result.audit.longitude}`],
+          ["Ayanamsa", result.audit.ayanamsaMode],
+          ["Provider", `${result.audit.provider}${result.audit.mock ? " (mock)" : ""}`],
+          ["Sub-border check", result.subBorderProximity.message]
+        ]);
+      } catch (error) {
+        statusBox.className = "notice error";
+        statusBox.textContent = error instanceof Error ? error.message : "Unable to submit the question.";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
